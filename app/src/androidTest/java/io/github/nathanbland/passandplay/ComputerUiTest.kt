@@ -7,6 +7,7 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -14,8 +15,8 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.waitUntilExactlyOneExists
-import androidx.compose.ui.test.waitUntilDoesNotExist
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.core.content.edit
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -53,13 +54,13 @@ class ComputerUiTest {
         rule.waitForIdle()
     }
 
-    private fun waitForYourTurn() =
+    /** Waits for the computer's move. An easy one can be there before the test has seen it think. */
+    private fun waitForAnswer() {
+        rule.waitUntilExactlyOneExists(hasText("New game") and isEnabled(), timeoutMillis = 5_000)
         rule.waitUntilExactlyOneExists(hasText("Your turn"), timeoutMillis = 15_000)
-
-    private fun drop(column: Int) {
-        rule.onNodeWithTag("column-$column").performClick()
-        rule.waitUntilDoesNotExist(hasText("Your turn"), timeoutMillis = 5_000)
     }
+
+    private fun drop(column: Int) = rule.onNodeWithTag("column-$column").performClick()
 
     @Test fun computerAnswersAtEveryLevel() {
         open("four")
@@ -69,7 +70,7 @@ class ComputerUiTest {
             rule.onNodeWithText("Red (you)").assertIsDisplayed()
             rule.onNodeWithText("Yellow (computer)").assertIsDisplayed()
             drop(3)
-            waitForYourTurn()
+            waitForAnswer()
             rule.onNodeWithTag("not-your-turn").assertDoesNotExist()
             // Undo takes back the computer's answer along with your own move.
             rule.onNodeWithContentDescription("Undo").performClick()
@@ -83,7 +84,7 @@ class ComputerUiTest {
         rule.onNodeWithText("Yellow’s turn").assertIsDisplayed()
         choose("MEDIUM")
         drop(6)
-        waitForYourTurn()
+        waitForAnswer()
         activity.recreate()
         rule.onNodeWithTag("opponent").assertTextContains("Computer, medium")
         rule.onNodeWithTag("opponent").performClick()
@@ -98,14 +99,18 @@ class ComputerUiTest {
         choose("EASY")
         drop(3)
         activity.recreate()
-        waitForYourTurn()
+        waitForAnswer()
     }
 
-    @Test fun everyGameCanBePlayedAgainstTheComputer() {
+    @Test fun computerOpensEveryGame() {
+        // The computer starts, as it does after a game the person started.
+        InstrumentationRegistry.getInstrumentation().targetContext
+            .getSharedPreferences(Matches.SHARED + "_hard", Context.MODE_PRIVATE)
+            .edit(commit = true) { for (game in GAMES) putString(game.id, "1;0,0;") }
         for (game in GAMES) {
             open(game.id)
             choose("HARD")
-            rule.onNodeWithText("Your turn").assertIsDisplayed()
+            waitForAnswer()
             rule.onNodeWithTag("opponent").assertTextContains("Computer, hard")
             rule.onNodeWithContentDescription("Back to all games").performClick()
             rule.onNodeWithTag("home").assertIsDisplayed()
