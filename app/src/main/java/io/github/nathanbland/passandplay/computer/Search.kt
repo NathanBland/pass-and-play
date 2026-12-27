@@ -51,7 +51,7 @@ class Skill(
     val nodes: Int = Int.MAX_VALUE,
     /** How far off its judgment of a move can be, as a score. It never misjudges a certain win or loss. */
     val noise: Int = 0,
-    /** The chance of playing any move at all without thinking. */
+    /** The chance of playing any move at all without thinking, unless one wins at once. */
     val slip: Double = 0.0,
 )
 
@@ -73,7 +73,9 @@ private class Search(private val board: SearchBoard, private val skill: Skill, p
     suspend fun run(draws: (Int) -> Boolean): Int {
         val moves = board.moves()
         if (moves.size == 1) return moves[0]
-        if (skill.slip > 0 && thinking.random.nextDouble() < skill.slip) return moves[thinking.random.nextInt(moves.size)]
+        if (skill.slip > 0 && thinking.random.nextDouble() < skill.slip) {
+            return moves.firstOrNull(::wins) ?: moves[thinking.random.nextInt(moves.size)]
+        }
         val drawn = moves.filter(draws).toSet()
         val noise = moves.associateWith { if (skill.noise > 0) thinking.random.nextInt(-skill.noise, skill.noise + 1) else 0 }
         var order = moves.toList()
@@ -101,6 +103,8 @@ private class Search(private val board: SearchBoard, private val skill: Skill, p
         }
         return best
     }
+
+    private fun wins(move: Int) = after(move, 1, -INFINITY, INFINITY, 0) > SURE
 
     /** What playing [move] is worth to whoever plays it. */
     private fun after(move: Int, depth: Int, alpha: Int, beta: Int, ply: Int): Int {

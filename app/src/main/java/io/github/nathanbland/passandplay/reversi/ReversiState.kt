@@ -95,7 +95,7 @@ private fun step(set: Long, direction: Int): Long = when (direction) {
     else -> (set ushr 7) and NOT_LEFT
 }
 
-private fun legalMoves(own: Long, other: Long): Long {
+internal fun legalMoves(own: Long, other: Long): Long {
     var moves = 0L
     for (direction in 0 until 8) {
         var run = step(own, direction) and other
@@ -105,7 +105,7 @@ private fun legalMoves(own: Long, other: Long): Long {
     return moves and (own or other).inv()
 }
 
-private fun flips(own: Long, other: Long, move: Int): Long {
+internal fun flips(own: Long, other: Long, move: Int): Long {
     var turned = 0L
     for (direction in 0 until 8) {
         var line = 0L
