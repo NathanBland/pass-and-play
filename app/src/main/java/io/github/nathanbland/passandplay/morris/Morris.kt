@@ -50,6 +50,7 @@ val Morris = GameInfo(
             else -> ""
         }
     },
+    computer = MorrisComputer,
     board = { state, round, onMove, modifier ->
         RoundFade(state, round, modifier) { MorrisBoard(it, onMove) }
     },

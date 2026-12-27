@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Pass and Play</string>
-    <string name="home_subtitle">Games for two on one phone</string>
+    <string name="home_subtitle">Share one phone, or play the computer</string>
     <string name="game_in_progress">Game in progress</string>
     <string name="back">Back to all games</string>
     <string name="how_to_play">How to play</string>
@@ -19,4 +19,14 @@
     <string name="confirm_text">This game isn’t finished. The board will be cleared.</string>
     <string name="confirm_yes">Start over</string>
     <string name="confirm_no">Keep playing</string>
+    <string name="two_players">Two players</string>
+    <string name="computer_easy">Computer, easy</string>
+    <string name="computer_medium">Computer, medium</string>
+    <string name="computer_hard">Computer, hard</string>
+    <string name="computer">Computer</string>
+    <string name="computer_side">%1$s (computer)</string>
+    <string name="change_opponent">Change opponent</string>
+    <string name="opponent_title">Who’s playing?</string>
+    <string name="opponent_hint">Each choice keeps its own game and wins, so you can switch and come back.</string>
+    <string name="close">Close</string>
 </resources>

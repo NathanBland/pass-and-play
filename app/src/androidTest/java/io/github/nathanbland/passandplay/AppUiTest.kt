@@ -37,7 +37,7 @@ class AppUiTest {
 
     @Before fun launchClean() {
         InstrumentationRegistry.getInstrumentation().targetContext
-            .getSharedPreferences(AppViewModel.PREFS, Context.MODE_PRIVATE).edit().clear().commit()
+            .getSharedPreferences(Matches.SHARED, Context.MODE_PRIVATE).edit().clear().commit()
         activity = ActivityScenario.launch(MainActivity::class.java)
     }
 

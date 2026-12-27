@@ -31,6 +31,7 @@ val Alike = GameInfo(
     start = ::AlikeState,
     side = { _, player -> ALIKE_SIDES.getValue(player) },
     note = { state -> note(state) },
+    computer = AlikeComputer,
     board = { state, round, onMove, modifier -> AlikeBoard(state, round, onMove, modifier) },
 )
 

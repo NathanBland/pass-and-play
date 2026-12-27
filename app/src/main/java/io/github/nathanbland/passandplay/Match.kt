@@ -8,6 +8,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import io.github.nathanbland.passandplay.computer.Level
+import io.github.nathanbland.passandplay.computer.Thinking
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 
 /** Where matches are kept between launches, one string per game. */
 interface MatchStore {
@@ -15,11 +20,19 @@ interface MatchStore {
     operator fun set(id: String, value: String)
 }
 
-/** A run of games between two people: the current position, its history, and the win count. */
+/** Who the person holding the device is in a match against the computer. */
+val PERSON = Player.ONE
+
+/**
+ * A run of games between two people, or between [PERSON] and the computer if there is a [level]: the
+ * current position, its history, and the win count.
+ */
 @Stable
 class Match<S : Position<S>>(
     val info: GameInfo<S>,
     private val store: MatchStore,
+    /** How well the computer plays, or null if there are two people. */
+    val level: Level? = null,
     private val now: () -> Long,
 ) {
     private data class Snapshot<S : Position<S>>(
@@ -37,7 +50,7 @@ class Match<S : Position<S>>(
     val state: S get() = snapshot.state
     val round: Int get() = snapshot.round
     val moves: List<Int> get() = snapshot.moves
-    val canUndo: Boolean get() = moves.isNotEmpty() && !state.isOver
+    val canUndo: Boolean get() = !state.isOver && earlier() != null
     val inProgress: Boolean get() = moves.isNotEmpty() && !state.isOver
 
     fun wins(player: Player): Int = snapshot.wins[player.ordinal]
@@ -61,11 +74,35 @@ class Match<S : Position<S>>(
         return true
     }
 
-    /** Takes back the last move. A finished game stays finished. */
+    /** Whether it is the computer's turn. */
+    val computerToMove: Boolean get() = level != null && !state.isOver && state.turn != PERSON
+
+    /** Lets the computer take its turn once the last move has settled. Does nothing if it isn't its turn. */
+    suspend fun letComputerPlay() {
+        if (level == null || !computerToMove) return
+        val before = snapshot
+        // Long enough to see what it is answering.
+        delay((lockedUntil - now()).coerceAtLeast(0) + COMPUTER_PAUSE_MILLIS)
+        val move = withContext(Dispatchers.Default) { info.computer.move(before.state, level, Thinking()) }
+        if (snapshot === before) playNow(move)
+    }
+
+    /**
+     * Takes back the last move, or against the computer everything since the person's last choice. A
+     * finished game stays finished.
+     */
     fun undo() {
         if (!canUndo) return
-        val earlier = moves.dropLast(1)
-        update(snapshot.copy(state = replay(state.first, earlier)!!, moves = earlier))
+        val (earlier, state) = earlier() ?: return
+        update(snapshot.copy(state = state, moves = earlier))
+    }
+
+    /** The moves and position [undo] goes back to, or null if there is nothing to take back. */
+    private fun earlier(): Pair<List<Int>, S>? {
+        if (moves.isEmpty()) return null
+        val states = moves.dropLast(1).runningFold(info.start(state.first)) { state, move -> state.play(move)!! }
+        val at = if (level == null) states.lastIndex else states.indexOfLast { it.turn == PERSON }
+        return if (at < 0) null else moves.take(at) to states[at]
     }
 
     /**
@@ -128,5 +165,9 @@ class Match<S : Position<S>>(
         } else {
             Snapshot(round, state, moves, wins)
         }
+    }
+
+    private companion object {
+        const val COMPUTER_PAUSE_MILLIS = 400L
     }
 }

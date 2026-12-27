@@ -42,5 +42,6 @@ val Ultimate = GameInfo(
             else -> stringResource(R.string.ultimate_here, stringArrayResource(R.array.ultimate_places)[target])
         }
     },
+    computer = UltimateComputer,
     board = { state, round, onMove, modifier -> UltimateBoard(state, round, onMove, modifier) },
 )

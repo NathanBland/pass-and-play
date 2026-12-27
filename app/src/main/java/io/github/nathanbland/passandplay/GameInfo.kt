@@ -5,6 +5,8 @@ import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import io.github.nathanbland.passandplay.computer.Computer
+import io.github.nathanbland.passandplay.computer.Level
 
 /** How one player appears in one game: a name such as "Red", and their piece. */
 class Side(@param:StringRes val name: Int, val drawPiece: DrawScope.(radius: Float) -> Unit)
@@ -24,6 +26,8 @@ class GameInfo<S : Position<S>>(
     val start: (first: Player) -> S,
     /** Which side a player has. Games where a color always starts can derive it from `first`. */
     val side: (S, Player) -> Side,
+    /** Plays against one person. */
+    val computer: Computer<S>,
     /** Width divided by height of the board. */
     val aspectRatio: Float = 1f,
     /** Points shown on the player cards, for games that are scored. */
@@ -38,7 +42,7 @@ class GameInfo<S : Position<S>>(
      */
     val board: @Composable (state: S, round: Int, onMove: (Int) -> Boolean, modifier: Modifier) -> Unit,
 ) {
-    fun match(store: MatchStore, now: () -> Long): Match<S> = Match(this, store, now)
+    fun match(store: MatchStore, level: Level? = null, now: () -> Long): Match<S> = Match(this, store, level, now)
 
     companion object {
         const val MIN_LOCK_MILLIS = 250

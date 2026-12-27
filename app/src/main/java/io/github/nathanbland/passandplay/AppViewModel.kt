@@ -10,6 +10,7 @@ import androidx.core.content.edit
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
+import io.github.nathanbland.passandplay.computer.Level
 import io.github.nathanbland.passandplay.phones.BluetoothRadio
 import io.github.nathanbland.passandplay.phones.PeerJs
 import io.github.nathanbland.passandplay.phones.TwoPhones
@@ -24,8 +25,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         override fun set(id: String, value: String) = prefs.edit { putString(id, value) }
     }
 
-    private val store = PrefsStore(PREFS)
-    val matches: List<Match<*>> = GAMES.map { it.match(store, SystemClock::uptimeMillis) }
+    val matches = Matches(GAMES, ::PrefsStore, SystemClock::uptimeMillis)
 
     private val radio = BluetoothRadio(app)
     val canUseBluetooth: Boolean get() = radio.isSupported
@@ -43,8 +43,13 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     }
 
     /** The match on screen, or null for the home screen. */
-    var open by mutableStateOf(matches.find { it.info.id == saved.get<String>(KEY_OPEN) })
+    var open by mutableStateOf(matches.current.find { it.info.id == saved.get<String>(KEY_OPEN) })
         private set
+
+    /** Changes who is playing the match on screen. */
+    fun choose(level: Level?) {
+        open?.let { open(matches.choose(it, level)) }
+    }
 
     fun open(match: Match<*>?) {
         open = match
@@ -52,7 +57,6 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     }
 
     companion object {
-        const val PREFS = "matches"
         private const val KEY_OPEN = "open"
     }
 }

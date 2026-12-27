@@ -35,6 +35,7 @@ val WallRace = GameInfo(
     note = { state ->
         if (state.repeats == 2 && !state.isOver) stringResource(R.string.walls_repeated) else null
     },
+    computer = WallsComputer,
     board = { state, round, onMove, modifier -> WallsBoard(state, round, onMove, modifier) },
 )
 

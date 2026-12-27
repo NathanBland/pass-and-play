@@ -37,6 +37,7 @@ val PopOut = GameInfo(
     side = { _, player -> DISC_SIDES.getValue(player) },
     aspectRatio = COLUMNS / ROWS.toFloat(),
     lockMillis = { state -> maxOf(GameInfo.MIN_LOCK_MILLIS, state.landMillis()) },
+    computer = PopOutComputer,
     board = { state, round, onMove, modifier -> PopOutBoard(state, round, onMove, modifier) },
 )
 

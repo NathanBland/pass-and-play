@@ -39,6 +39,7 @@ val Reversi = GameInfo(
             null
         }
     },
+    computer = ReversiComputer,
     board = { state, round, onMove, modifier ->
         RoundFade(state, round, modifier) { ReversiBoard(it, onMove) }
     },

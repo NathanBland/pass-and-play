@@ -45,6 +45,7 @@ val Mancala = GameInfo(
             else -> null
         }
     },
+    computer = MancalaComputer,
     board = { state, round, onMove, modifier -> MancalaBoard(state, round, onMove, modifier) },
 )
 
