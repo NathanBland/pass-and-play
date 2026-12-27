@@ -24,6 +24,7 @@ import io.github.nathanbland.passandplay.GAMES
 import io.github.nathanbland.passandplay.GameScreen
 import io.github.nathanbland.passandplay.HomeScreen
 import io.github.nathanbland.passandplay.Match
+import io.github.nathanbland.passandplay.Matches
 import io.github.nathanbland.passandplay.phones.Stage
 import io.github.nathanbland.passandplay.phones.TwoPhones
 import kotlinx.browser.document
@@ -48,7 +49,7 @@ private fun phoneId(): String {
 @Composable
 private fun App() {
     val scope = rememberCoroutineScope()
-    val matches = remember { BrowserStore("matches").let { store -> GAMES.map { it.match(store, ::now) } } }
+    val matches = remember { Matches(GAMES, ::BrowserStore, ::now) }
     val phones = remember { TwoPhones(NoRadio, WebInternet, GAMES, BrowserStore("two_phones"), ::now, ::phoneId, scope) }
     var open by remember { mutableStateOf<Match<*>?>(null) }
     val colors = if (isSystemInDarkTheme()) darkColorScheme(primary = Color(0xFFB3C5FF), onPrimary = Color(0xFF002B75))
@@ -63,14 +64,14 @@ private fun App() {
             when {
                 remote != null -> {
                     BackHandler(closeGame)
-                    GameScreen(remote, session, closeGame)
+                    GameScreen(remote, session, onBack = closeGame)
                 }
                 phones.stage != Stage.Off -> ConnectScreen(phones)
                 shared != null -> {
                     BackHandler(closeGame)
-                    GameScreen(shared, null, closeGame)
+                    GameScreen(shared, onOpponent = { open = matches.choose(shared, it) }, onBack = closeGame)
                 }
-                else -> HomeScreen(matches, { open = it }, phones::open)
+                else -> HomeScreen(matches.current, { open = it }, phones::open)
             }
             if (session != null) FavorDialog(session)
         }

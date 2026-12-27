@@ -1,6 +1,6 @@
 # Web trial
 
-All nine games in a browser, and play against the Android app over the internet by code. An experiment, and not part of the Android build or CI.
+Every game in a browser, against another person or the computer, and play against the Android app over the internet by code. An experiment, and not part of the Android build or CI.
 
 Try it at https://nathanbland.github.io/pass-and-play/. That page is the `gh-pages` branch, which holds only the built files and is updated by hand. Leave the previous version's script and `.wasm` there when updating, since a browser may still have the old page for ten minutes.
 
