@@ -43,7 +43,7 @@ class CheckersUiTest {
         return with(Checkers) {
             GameInfo(
                 id, title, summary, rules, icon, { CheckersState.at(it, it, *rows, quietTurns = quiet) }, side,
-                aspectRatio, points, lockMillis, note, board,
+                computer, aspectRatio, points, lockMillis, note, board,
             )
         }
     }

@@ -52,7 +52,7 @@ class LayoutTest {
                     DeviceConfigurationOverride.LayoutDirection(direction) then
                     // The test device's own bars would be scaled up with the forced size.
                     DeviceConfigurationOverride.WindowInsets(WindowInsetsCompat.CONSUMED),
-            ) { AppTheme { key(match) { GameScreen(match, onBack = {}) } } }
+            ) { AppTheme { key(match) { GameScreen(match, onOpponent = {}, onBack = {}) } } }
         }
         for (game in GAMES) {
             match = game.match(store) { 0 }
@@ -67,6 +67,9 @@ class LayoutTest {
                 if (width > height) button.performScrollTo()
                 button.assertIsDisplayed()
             }
+            val opponent = rule.onNodeWithTag("opponent")
+            if (width > height) opponent.performScrollTo()
+            opponent.assertIsDisplayed()
             val button = rule.onNodeWithText("New game")
             if (width > height) button.performScrollTo()
             button.assertIsDisplayed()
