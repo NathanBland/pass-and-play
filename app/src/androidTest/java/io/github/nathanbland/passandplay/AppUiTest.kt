@@ -36,8 +36,10 @@ class AppUiTest {
     private lateinit var activity: ActivityScenario<MainActivity>
 
     @Before fun launchClean() {
-        InstrumentationRegistry.getInstrumentation().targetContext
-            .getSharedPreferences(AppViewModel.PREFS, Context.MODE_PRIVATE).edit().clear().commit()
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        for (name in listOf(Matches.SHARED, Matches.OPPONENTS)) {
+            context.getSharedPreferences(name, Context.MODE_PRIVATE).edit().clear().commit()
+        }
         activity = ActivityScenario.launch(MainActivity::class.java)
     }
 

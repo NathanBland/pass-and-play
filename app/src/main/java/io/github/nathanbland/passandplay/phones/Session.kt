@@ -57,7 +57,7 @@ class Session(
 ) {
     private data class Request(val match: Match<*>, val position: String, val favor: Favor, val refused: Boolean = false)
 
-    val matches: List<Match<*>> = games.map { it.match(store, now) }
+    val matches: List<Match<*>> = games.map { it.match(store, now = now) }
 
     /** The match on this phone's screen, or null for the list. */
     var open by mutableStateOf<Match<*>?>(null)

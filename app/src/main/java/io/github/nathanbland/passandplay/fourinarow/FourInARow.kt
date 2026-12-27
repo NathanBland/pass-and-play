@@ -37,6 +37,7 @@ val FourInARow = GameInfo(
     side = { _, player -> DISC_SIDES.getValue(player) },
     aspectRatio = COLUMNS / ROWS.toFloat(),
     lockMillis = { state -> maxOf(GameInfo.MIN_LOCK_MILLIS, state.landMillis()) },
+    computer = FourComputer,
     board = { state, round, onMove, modifier -> FourBoard(state, round, onMove, modifier) },
 )
 

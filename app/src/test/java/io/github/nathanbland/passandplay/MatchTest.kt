@@ -6,6 +6,8 @@ import io.github.nathanbland.passandplay.fourinarow.DropMotion
 import io.github.nathanbland.passandplay.fourinarow.FourInARow
 import io.github.nathanbland.passandplay.fourinarow.FourState
 import io.github.nathanbland.passandplay.fourinarow.ROWS
+import io.github.nathanbland.passandplay.computer.Level
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -130,5 +132,69 @@ class MatchTest {
 
     @Test fun `every game has its own save key`() {
         assertEquals(GAMES.size, GAMES.map { it.id }.toSet().size)
+    }
+
+    private fun versus() = Match(FourInARow, store, Level.EASY) { time }
+
+    @Test fun `computer plays only its own turns`() = runBlocking {
+        val match = versus()
+        match.letComputerPlay()
+        assertEquals(emptyList<Int>(), match.moves)
+        match.playAll(3)
+        assertTrue(match.computerToMove)
+        time += 1000
+        match.letComputerPlay()
+        assertEquals(2, match.moves.size)
+        assertEquals(PERSON, match.state.turn)
+        match.letComputerPlay()
+        assertEquals(2, match.moves.size)
+    }
+
+    @Test fun `computer never plays between two people`() = runBlocking {
+        match.playAll(3)
+        match.letComputerPlay()
+        assertEquals(listOf(3), match.moves)
+    }
+
+    @Test fun `undo against the computer goes back to the person's own choice`() {
+        val match = versus()
+        match.playAll(3, 4, 2)
+        // While the computer thinks, that is the move just made.
+        match.undo()
+        assertEquals(listOf(3, 4), match.moves)
+        // After it has answered, both.
+        match.undo()
+        assertEquals(emptyList<Int>(), match.moves)
+        assertFalse(match.canUndo)
+    }
+
+    @Test fun `the computer's opening move can't be taken back`() {
+        val match = versus()
+        match.playAll(*firstPlayerWin)
+        match.newGame()
+        match.playAll(3)
+        assertFalse(match.canUndo)
+        match.undo()
+        assertEquals(listOf(3), match.moves)
+    }
+
+    @Test fun `each opponent has its own match`() {
+        val stores = mutableMapOf<String, MapStore>()
+        fun matches() = Matches(listOf(FourInARow), { stores.getOrPut(it) { MapStore() } }) { time }
+        val matches = matches()
+        assertEquals(null, matches.current.single().level)
+        time += 1000
+        matches.current.single().play(1)
+        val hard = matches.choose(matches.current.single(), Level.HARD)
+        assertEquals(Level.HARD, hard.level)
+        assertEquals(emptyList<Int>(), hard.moves)
+        time += 1000
+        hard.play(2)
+        // The choice and both games are remembered.
+        val again = matches()
+        assertEquals(Level.HARD, again.current.single().level)
+        assertEquals(listOf(2), again.current.single().moves)
+        assertEquals(listOf(1), again.choose(again.current.single(), null).moves)
+        assertEquals("0;0,0;1", stores.getValue("matches")["four"])
     }
 }

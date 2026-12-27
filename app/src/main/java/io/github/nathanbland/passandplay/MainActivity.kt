@@ -67,11 +67,16 @@ private fun App(model: AppViewModel) {
     ) { shown ->
         when (shown) {
             Screen.Home -> HomeScreen(
-                model.matches,
+                model.matches.current,
                 onOpen = model::open,
                 onTwoPhones = if (model.canUseBluetooth || model.canUseInternet) phones::open else null,
             )
-            is Screen.Game -> GameScreen(shown.match, shown.session, onBack = closeGame)
+            is Screen.Game -> GameScreen(
+                shown.match,
+                shown.session,
+                onOpponent = if (shown.session == null) model::choose else null,
+                onBack = closeGame,
+            )
             Screen.Phones -> TwoPhonesScreen(phones, model.canUseBluetooth, model.canUseInternet)
         }
     }

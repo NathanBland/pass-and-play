@@ -36,6 +36,7 @@ val DotsAndBoxes = GameInfo(
             null
         }
     },
+    computer = DotsComputer,
     board = { state, round, onMove, modifier -> DotsBoard(state, round, onMove, modifier) },
 )
 

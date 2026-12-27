@@ -41,5 +41,6 @@ val Hex = GameInfo(
             else -> null
         }
     },
+    computer = HexComputer,
     board = { state, round, onMove, modifier -> HexBoard(state, round, onMove, modifier) },
 )

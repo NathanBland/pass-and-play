@@ -54,6 +54,7 @@ val Chess = GameInfo(
     start = ::ChessState,
     side = { state, player -> if (player == state.first) WHITE else BLACK },
     note = { state -> state.noteText()?.let { stringResource(it) } ?: "" },
+    computer = ChessComputer,
     board = { state, round, onMove, modifier ->
         RoundFade(state, round, modifier) { Facing(it.first) { ChessBoard(it, onMove) } }
     },

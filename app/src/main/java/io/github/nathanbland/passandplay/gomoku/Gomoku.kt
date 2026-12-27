@@ -32,5 +32,6 @@ val Gomoku = GameInfo(
     start = ::GomokuState,
     // Black always moves first, so whoever starts the game plays black.
     side = { state, player: Player -> if (player == state.first) BLACK else WHITE },
+    computer = GomokuComputer,
     board = { state, round, onMove, modifier -> GomokuBoard(state, round, onMove, modifier) },
 )

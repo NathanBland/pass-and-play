@@ -1,6 +1,6 @@
 # Pass and Play
 
-Two-player games for one Android phone: take a turn, pass it over. Or, if you'd rather, use two phones, nearby or over the internet.
+Two-player games for one Android phone: take a turn, pass it over. Or, if you'd rather, play against the computer, or use two phones, nearby or over the internet.
 
 <img src="docs/home.png" width="240" alt="The list of games"> <img src="docs/reversi.png" width="240" alt="A game of Reversi"> <img src="docs/rules.png" width="240" alt="The How to play sheet">
 
@@ -39,6 +39,12 @@ Where the published rules are silent or need a referee, the app decides:
 - Wall Race: the third time the pawns stand the same way with the same player to move, and no wall placed in between, is a draw. The side step past a pawn also applies when the board's edge is behind it, not only a wall.
 - Four Alike: a completed line wins by itself, with nothing to call out, and the 2 by 2 squares variation isn't used. Height is shown as size.
 - All games: a game you abandon doesn't count, and taps are ignored for a moment after each move so a double tap can't play your opponent's turn.
+
+## Against the computer (optional)
+
+Open a game and tap **Two players** under its name to pick a computer opponent instead: easy, medium or hard. It works offline, on the phone itself. Each choice keeps its own game and win count, so you can switch and come back. Undo takes back the computer's last move along with yours.
+
+Easy misses things on purpose. Hard thinks for up to a second or two, less far ahead on slower phones.
 
 ## Two phones (optional)
 
@@ -85,11 +91,12 @@ Needs JDK 21 and the Android SDK (platform 37.2).
 
 1. Write the rules as an immutable `Position` in plain Kotlin, with every move encoded as one `Int`. Saving, restoring and undo then work by replaying moves.
 2. Describe it with a `GameInfo`: name, rules text, icon, sides and a board composable.
-3. Add it to the list in `Games.kt`.
+3. Write its computer player: a fast board for `search` in `Search.kt` to try moves on, or any other `Computer`.
+4. Add it to the list in `Games.kt`.
 
 Two-phone play needs nothing more: both kinds of connection send the same `Int` moves. If the board has a near and a far side, wrap it in `Facing`.
 
-Each game's tests play thousands of random games and compare every position with a separate brute-force check of the rules. Chess, Checkers and Reversi are also checked against published counts of the positions reachable after a given number of moves.
+Each game's tests play thousands of random games and compare every position with a separate brute-force check of the rules. Chess, Checkers and Reversi are also checked against published counts of the positions reachable after a given number of moves. The computer's boards are compared with the real rules the same way, and its levels play each other to check that each one beats the one below.
 
 This is a personal project, not affiliated with Hasbro or any other game publisher.
 

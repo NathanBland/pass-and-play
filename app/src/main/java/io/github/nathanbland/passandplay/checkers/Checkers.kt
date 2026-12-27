@@ -45,6 +45,7 @@ val Checkers = GameInfo(
             else -> ""
         }
     },
+    computer = CheckersComputer,
     board = { state, round, onMove, modifier ->
         RoundFade(state, round, modifier) { Facing(it.first) { CheckersBoard(it, onMove) } }
     },
