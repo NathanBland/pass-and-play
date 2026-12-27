@@ -81,12 +81,14 @@ class SearchTest {
         assertEquals(0, endless.plies)
     }
 
-    @Test fun `noise never hides a win`() {
+    @Test fun `neither noise nor slips miss a win`() {
         for (seed in 0 until 200) {
             val tree = Tree(seed, true)
             val wins = tree.moves().filter { tree.after(it, 1) > 1000 }
             if (wins.isEmpty()) continue
-            assertTrue(runBlocking { search(tree, Skill(1, noise = 5000), Thinking(Random(seed), 1.hours)) } in wins)
+            for (skill in listOf(Skill(1, noise = 5000), Skill(1, slip = 1.0))) {
+                assertTrue(runBlocking { search(tree, skill, Thinking(Random(seed), 1.hours)) } in wins)
+            }
         }
     }
 }
