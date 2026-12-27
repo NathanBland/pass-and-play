@@ -10,7 +10,7 @@ import io.github.nathanbland.passandplay.computer.Level
  */
 @Stable
 class Matches(private val games: List<GameInfo<*>>, private val store: (String) -> MatchStore, private val now: () -> Long) {
-    private val opponents = store("opponents")
+    private val opponents = store(OPPONENTS)
     private val levels = mutableStateMapOf<String, Level?>()
     private val opened = mutableMapOf<Pair<String, Level?>, Match<*>>()
 
@@ -37,5 +37,6 @@ class Matches(private val games: List<GameInfo<*>>, private val store: (String) 
 
     companion object {
         const val SHARED = "matches"
+        const val OPPONENTS = "opponents"
     }
 }

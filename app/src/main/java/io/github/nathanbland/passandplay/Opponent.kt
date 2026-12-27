@@ -39,19 +39,24 @@ private val Level?.label: Int
         Level.HARD -> R.string.computer_hard
     }
 
-/** Says who is playing, and opens the choice. */
+/** Says who is playing under the [title], and opens the choice. */
 @Composable
-fun OpponentButton(level: Level?, onClick: () -> Unit) {
-    Row(
+fun OpponentButton(level: Level?, onClick: () -> Unit, title: @Composable () -> Unit) {
+    Column(
         Modifier
-            .clip(MaterialTheme.shapes.small)
+            .clip(MaterialTheme.shapes.medium)
             .clickable(onClickLabel = stringResource(R.string.change_opponent), role = Role.Button, onClick = onClick)
             .testTag("opponent")
-            .padding(horizontal = 12.dp, vertical = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
+            .padding(horizontal = 12.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        FittedText(stringResource(level.label), MaterialTheme.typography.labelLarge, Modifier.weight(1f, fill = false))
-        Icon(painterResource(R.drawable.ic_expand), null, Modifier.size(20.dp))
+        title()
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            FittedText(
+                stringResource(level.label), MaterialTheme.typography.labelMedium, Modifier.weight(1f, fill = false),
+            )
+            Icon(painterResource(R.drawable.ic_expand), null, Modifier.size(20.dp))
+        }
     }
 }
 

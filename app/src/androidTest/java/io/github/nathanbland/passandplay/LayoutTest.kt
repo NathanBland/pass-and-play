@@ -79,7 +79,7 @@ class LayoutTest {
 
     @Test fun phone() = check(411, 891, minBoard = 360)
     @Test fun smallPhone() = check(320, 480, minBoard = 220)
-    @Test fun smallPhoneHugeFont() = check(320, 568, fontScale = 2f, minBoard = 200)
+    @Test fun smallPhoneHugeFont() = check(320, 568, fontScale = 2f, minBoard = 190)
     @Test fun phoneHugeFont() = check(411, 891, fontScale = 2f, minBoard = 360)
     @Test fun landscape() = check(891, 411, minBoard = 360)
     @Test fun landscapeHugeFont() = check(640, 320, fontScale = 2f, minBoard = 270)

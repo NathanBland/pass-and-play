@@ -34,7 +34,7 @@ class ComputerUiTest {
 
     @Before fun launchClean() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
-        for (name in listOf("", "_easy", "_medium", "_hard").map { Matches.SHARED + it } + "opponents") {
+        for (name in listOf("", "_easy", "_medium", "_hard").map { Matches.SHARED + it } + Matches.OPPONENTS) {
             context.getSharedPreferences(name, Context.MODE_PRIVATE).edit().clear().commit()
         }
         activity = ActivityScenario.launch(MainActivity::class.java)

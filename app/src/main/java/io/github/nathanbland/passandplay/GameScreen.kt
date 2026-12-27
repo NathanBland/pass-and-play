@@ -206,13 +206,15 @@ private fun OwnBoard(match: Match<*>, me: Player, enabled: Boolean, modifier: Mo
 private fun Header(match: Match<*>, onBack: () -> Unit, onOpponent: (() -> Unit)?, onHelp: () -> Unit) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         IconButton(onBack) { Icon(painterResource(R.drawable.ic_back), stringResource(R.string.back)) }
-        Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+        val title = @Composable {
             FittedText(
                 stringResource(match.info.title),
                 MaterialTheme.typography.titleLarge,
                 Modifier.semantics { heading() },
             )
-            if (onOpponent != null) OpponentButton(match.level, onOpponent)
+        }
+        Box(Modifier.weight(1f), Alignment.Center) {
+            if (onOpponent == null) title() else OpponentButton(match.level, onOpponent, title)
         }
         IconButton(onHelp) { Icon(painterResource(R.drawable.ic_help), stringResource(R.string.how_to_play)) }
     }
