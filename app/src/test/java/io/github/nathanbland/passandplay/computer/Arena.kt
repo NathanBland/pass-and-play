@@ -18,6 +18,7 @@ fun <S : Position<S>> GameInfo<S>.computerMove(state: S, level: Level, random: R
 
 /** A legal move picked at random, for a player worse than any computer. */
 fun <S : Position<S>> randomMove(state: S, random: Random): Int {
+    check(!state.isOver) { "The game is over" }
     while (true) random.nextInt(MOVES).let { if (state.play(it) != null) return it }
 }
 
