@@ -44,12 +44,12 @@ class ChessState private constructor(
     override val first: Player,
     private val board: Array<Piece?>,
     private val ids: IntArray,
-    private val whiteToMove: Boolean,
-    private val castling: Int,
+    internal val whiteToMove: Boolean,
+    internal val castling: Int,
     /** The square a pawn has just skipped with a double step, or -1. */
-    private val skipped: Int,
+    internal val skipped: Int,
     /** Moves by either side since the last capture or pawn move. */
-    private val quietPlies: Int,
+    internal val quietPlies: Int,
     earlier: List<String>,
     val lastMove: Int?,
 ) : Position<ChessState> {
