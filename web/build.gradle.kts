@@ -61,7 +61,12 @@ abstract class GenerateResources : DefaultTask() {
 
 val generateResources = tasks.register<GenerateResources>("generateResources") {
     res = layout.projectDirectory.dir("../app/src/main/res")
-    replacements = mapOf("phones_offer_hint" to "Optional, over the internet")
+    replacements = mapOf(
+        "phones_offer_hint" to "Optional, over the internet",
+        "update_tap" to "Tap to update. Your games are kept.",
+        "update_installing" to "Moving to the new version…",
+        "update_hint" to "Looks about once an hour while this page is open, and moves to a new version while you’re not using it.",
+    )
     output = layout.buildDirectory.dir("generated/resources")
 }
 
@@ -82,6 +87,7 @@ kotlin {
             kotlin.exclude(
                 "**/MainActivity.kt", "**/AppViewModel.kt", "**/Theme.kt", "**/phones/BluetoothRadio.kt",
                 "**/phones/Internet.kt", "**/phones/PeerJs.kt", "**/phones/Radio.kt", "**/phones/TwoPhonesScreen.kt",
+                "**/updates/AppUpdates.kt", "**/updates/Release.kt", "**/updates/UpdateJob.kt",
             )
             dependencies {
                 implementation("org.jetbrains.compose.ui:ui:1.13.0")
@@ -97,6 +103,8 @@ kotlin {
 tasks.named("wasmJsBrowserDistribution") {
     val page = layout.buildDirectory.dir("dist/wasmJs/productionExecutable")
     val folder = rootDir.parentFile.toURI().path
+    val app = layout.projectDirectory.file("../app/build.gradle.kts")
+    inputs.file(app)
     doLast {
         val script = page.get().file("passandplay.js").asFile
         // Webpack writes the full path of a module into the script too.
@@ -105,6 +113,9 @@ tasks.named("wasmJsBrowserDistribution") {
         val hash = MessageDigest.getInstance("SHA-256").digest(text.toByteArray()).joinToString("") { "%02x".format(it) }.take(20)
         script.resolveSibling("passandplay.$hash.js").writeText(text)
         script.delete()
-        page.get().file("index.html").asFile.run { writeText(readText().replace("passandplay.js", "passandplay.$hash.js")) }
+        page.get().file("index.html").asFile.run { 
+            val version = Regex("versionName = \"(.+)\"").find(app.asFile.readText())!!.groupValues[1]
+            writeText(readText().replace("passandplay.js", "passandplay.$hash.js").replace("\"VERSION\"", "\"$version\""))
+        }
     }
 }

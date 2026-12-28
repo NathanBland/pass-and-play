@@ -51,7 +51,13 @@ private fun App() {
     val scope = rememberCoroutineScope()
     val matches = remember { Matches(GAMES, ::BrowserStore, ::now) }
     val phones = remember { TwoPhones(NoRadio, WebInternet, GAMES, BrowserStore("two_phones"), ::now, ::phoneId, scope) }
-    var open by remember { mutableStateOf<Match<*>?>(null) }
+    var open by remember {
+        val last = WebUpdates.reopen()
+        mutableStateOf(matches.current.find { it.info.id == last })
+    }
+    val updates = remember {
+        WebUpdates(::now, isBusy = { phones.stage != Stage.Off }, openGame = { open?.info?.id }).also { it.start() }
+    }
     val colors = if (isSystemInDarkTheme()) darkColorScheme(primary = Color(0xFFB3C5FF), onPrimary = Color(0xFF002B75))
     else lightColorScheme(primary = Color(0xFF2456C8))
 
@@ -71,7 +77,7 @@ private fun App() {
                     BackHandler(closeGame)
                     GameScreen(shared, onOpponent = { open = matches.choose(shared, it) }, onBack = closeGame)
                 }
-                else -> HomeScreen(matches.current, { open = it }, phones::open)
+                else -> HomeScreen(matches.current, { open = it }, phones::open, updates)
             }
             if (session != null) FavorDialog(session)
         }

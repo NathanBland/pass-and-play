@@ -16,6 +16,9 @@ It compiles the Android app's own source files with Compose Multiplatform. They 
 - `build.gradle.kts` turns the app's string and icon XML into an `R` object, and leaves out the files tied to Android.
 - `kotlin/shims` stands in for the few Android and Java names the shared files use.
 - `kotlin/web` has the page itself, saving in the browser, and the connection screen.
+- `kotlin/web/WebUpdates.kt` and `resources/update.mjs` move an open page to a new version.
 - `resources/connect.mjs` is the browser's half of `Internet.kt` and `PeerJs.kt`. If those change, change it too.
+
+While it is open, the page looks about once an hour for a new version of itself, by reading its own address again and comparing the script's name. It loads the new files ahead of time, then reloads after half a minute out of sight, or when someone comes back to it, and reopens the game that was on screen. It never does so while two devices are connected. **Update automatically**, under the version number at the bottom of the games, turns that off.
 
 A finished version should move the shared files into a common module instead of using the shims.
