@@ -21,6 +21,7 @@ import io.github.nathanbland.passandplay.phones.FavorDialog
 import io.github.nathanbland.passandplay.phones.Session
 import io.github.nathanbland.passandplay.phones.Stage
 import io.github.nathanbland.passandplay.phones.TwoPhonesScreen
+import io.github.nathanbland.passandplay.updates.AppUpdates
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -31,6 +32,16 @@ class MainActivity : ComponentActivity() {
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) { App(viewModel()) }
             }
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        AppUpdates.of(this).onShown()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        if (!isChangingConfigurations) AppUpdates.of(this).onHidden()
     }
 }
 
@@ -70,6 +81,7 @@ private fun App(model: AppViewModel) {
                 model.matches.current,
                 onOpen = model::open,
                 onTwoPhones = if (model.canUseBluetooth || model.canUseInternet) phones::open else null,
+                updates = model.updates,
             )
             is Screen.Game -> GameScreen(
                 shown.match,

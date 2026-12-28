@@ -4,7 +4,7 @@ Two-player games for one Android phone: take a turn, pass it over. Or, if you'd 
 
 <img src="docs/home.png" width="240" alt="The list of games"> <img src="docs/reversi.png" width="240" alt="A game of Reversi"> <img src="docs/rules.png" width="240" alt="The How to play sheet">
 
-Kotlin, Jetpack Compose and Material 3. Android 7.0 or newer. No ads or accounts. Sharing one phone needs no permissions and never goes online.
+Kotlin, Jetpack Compose and Material 3. Android 7.0 or newer. No ads or accounts. Sharing one phone needs no permissions, and only goes online to look for updates, which you can turn off.
 
 ## Games
 
@@ -73,9 +73,17 @@ On one phone, tap **Get a code** and send the code to the other player, who ente
 1. On the phone, download the APK from the [latest release](https://github.com/NathanBland/pass-and-play/releases/latest).
 2. Open it, allowing installs from that source if asked. Or, from a computer, run `adb install` with the file.
 
+### Updates
+
+From version 2.6, the app updates itself. About once a day, and when you open it, it looks at this page's latest release, downloads a new version over Wi-Fi, checks it against GitHub's checksum, and offers it above the games.
+
+- On Android 12 and newer, it installs by itself while you're not using the app. Android asks once, at the first update, to let the app install apps. Before that, and on older versions, tap **Update now**.
+- Your matches are kept. It never updates while you're playing, or while two phones are connected.
+- To turn it off, scroll to the bottom of the games, tap the version number, and switch off **Update automatically**. The app then only looks when you tap **Check now**.
+
 Every push also builds an APK, attached to its run under **Actions** (needs a GitHub sign-in).
 
-The APK is signed with a throwaway debug key that differs on each build machine. If an update won't install, uninstall the old version first. Publishing to a store would need a real signing key.
+The APK is signed with a throwaway debug key that differs on each build machine. A copy only updates itself to a version signed with the same key, which all the published releases share. If an update won't install, uninstall the old version first. Publishing to a store would need a real signing key.
 
 ## Build and test
 

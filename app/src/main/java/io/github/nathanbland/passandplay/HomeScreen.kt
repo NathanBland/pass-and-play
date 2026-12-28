@@ -36,10 +36,18 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import io.github.nathanbland.passandplay.updates.UpdateCard
+import io.github.nathanbland.passandplay.updates.Updates
+import io.github.nathanbland.passandplay.updates.VersionButton
 
 /** The list of games to play on this phone. [onTwoPhones] is null if this phone has no Bluetooth. */
 @Composable
-fun HomeScreen(matches: List<Match<*>>, onOpen: (Match<*>) -> Unit, onTwoPhones: (() -> Unit)? = null) {
+fun HomeScreen(
+    matches: List<Match<*>>,
+    onOpen: (Match<*>) -> Unit,
+    onTwoPhones: (() -> Unit)? = null,
+    updates: Updates? = null,
+) {
     GameGrid(
         matches,
         onOpen,
@@ -57,9 +65,15 @@ fun HomeScreen(matches: List<Match<*>>, onOpen: (Match<*>) -> Unit, onTwoPhones:
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                if (updates != null) UpdateCard(updates, Modifier.padding(top = 16.dp))
             }
         },
-        footer = onTwoPhones?.let { { TwoPhonesOffer(it) } },
+        footer = {
+            Column(verticalArrangement = Arrangement.spacedBy(GAP)) {
+                if (onTwoPhones != null) TwoPhonesOffer(onTwoPhones)
+                if (updates != null) VersionButton(updates)
+            }
+        },
     )
 }
 

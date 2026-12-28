@@ -13,8 +13,10 @@ import androidx.lifecycle.viewModelScope
 import io.github.nathanbland.passandplay.computer.Level
 import io.github.nathanbland.passandplay.phones.BluetoothRadio
 import io.github.nathanbland.passandplay.phones.PeerJs
+import io.github.nathanbland.passandplay.phones.Stage
 import io.github.nathanbland.passandplay.phones.TwoPhones
 import io.github.nathanbland.passandplay.phones.WebRtc
+import io.github.nathanbland.passandplay.updates.AppUpdates
 import java.util.UUID
 
 /** Holds one match per game, saved on the device so a long game can be finished another day. */
@@ -35,6 +37,12 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     val twoPhones = TwoPhones(
         radio, WebRtc(app, PeerJs()), GAMES, PrefsStore("two_phones"), SystemClock::uptimeMillis, ::phoneId, viewModelScope,
     )
+
+    val updates = AppUpdates.of(app).also { it.isBusy = { twoPhones.stage != Stage.Off } }
+
+    override fun onCleared() {
+        updates.isBusy = { false }
+    }
 
     /** A random name for this phone, made the first time it is needed. */
     private fun phoneId(): String {
