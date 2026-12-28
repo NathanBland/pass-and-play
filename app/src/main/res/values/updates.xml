@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_version">Version %1$s</string>
+    <string name="update_unknown">Not checked for a new version yet.</string>
+    <string name="update_checking">Checking for a new version…</string>
+    <string name="update_current">This is the newest version.</string>
+    <string name="update_found">Version %1$s is ready</string>
+    <string name="update_found_unnamed">A new version is ready</string>
+    <string name="update_tap">Tap to update. The app closes to finish, and your games are kept.</string>
+    <string name="update_downloading">Downloading the new version…</string>
+    <string name="update_installing">Installing the new version…</string>
+    <string name="update_failed">That didn’t work. Check your connection and try again.</string>
+    <string name="update_refused">The new version can’t replace this copy of the app. Uninstall this one first, then install the new one from GitHub.</string>
+    <string name="update_automatic">Update automatically</string>
+    <string name="update_hint">Looks on GitHub about once a day, downloads over Wi-Fi, and installs while you’re not playing. The first time, Android asks you to allow it. Before Android 12, it asks every time.</string>
+    <string name="update_check">Check now</string>
+    <string name="update_now">Update now</string>
+</resources>
